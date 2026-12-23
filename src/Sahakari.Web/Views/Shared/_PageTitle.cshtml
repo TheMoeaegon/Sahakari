@@ -1,0 +1,4 @@
+@if (Context.Request.Headers["HX-Request"] == "true")
+{
+    <title id="page-title" hx-swap-oob="true">@ViewData["Title"] - Sahakari.Web</title>
+}

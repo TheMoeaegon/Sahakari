@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Members";
+}
+
+<partial name="_PageTitle" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Members</h1>
+    @* <a asp-controller="Members" asp-action="Create" class="btn btn-primary">Register Member</a> *@
+    <a hx-get="/Members/Create"
+        hx-target="#page-content"
+        hx-swap="innerHTML"
+        hx-push-url="true"
+        class="btn btn-primary">
+        Register Member
+    </a>
+    <a 
+        hx-get="Members/Details/1"
+        class="btn btn-primary"
+    >Go to detail with id 1</a>
+</div>
+
+<p class="text-muted">Member list will be added here.</p>

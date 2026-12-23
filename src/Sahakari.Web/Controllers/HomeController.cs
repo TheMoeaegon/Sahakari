@@ -6,14 +6,21 @@ namespace Sahakari.Web.Controllers;
 
 public class HomeController : Controller
 {
+    private bool IsHtmxRequest =>
+        Request.Headers.ContainsKey("HX-Request");
+
     public IActionResult Index()
     {
-        return View();
+        ViewData["Title"] = "Home Page";
+
+        return IsHtmxRequest ? PartialView() : View();
     }
 
     public IActionResult Privacy()
     {
-        return View();
+        ViewData["Title"] = "Privacy Policy";
+
+        return IsHtmxRequest ? PartialView() : View();
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
