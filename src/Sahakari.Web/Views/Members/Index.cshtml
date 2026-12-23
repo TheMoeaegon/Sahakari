@@ -1,3 +1,4 @@
+@model IReadOnlyList<Member>
 @{
     ViewData["Title"] = "Members";
 }
@@ -6,18 +7,49 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1>Members</h1>
-    @* <a asp-controller="Members" asp-action="Create" class="btn btn-primary">Register Member</a> *@
-    <a hx-get="/Members/Create"
-        hx-target="#page-content"
-        hx-swap="innerHTML"
-        hx-push-url="true"
-        class="btn btn-primary">
-        Register Member
-    </a>
-    <a 
-        hx-get="Members/Details/1"
-        class="btn btn-primary"
-    >Go to detail with id 1</a>
+    <a asp-action="Create" class="btn btn-primary">Register Member</a>
 </div>
 
-<p class="text-muted">Member list will be added here.</p>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No members registered yet.</div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Member No</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Membership Date</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var member in Model)
+            {
+                <tr>
+                    <td>@member.MemberNo</td>
+                    <td>@member.FullName</td>
+                    <td>@(member.Phone ?? "—")</td>
+                    <td>@member.MembershipDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (member.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@member.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
