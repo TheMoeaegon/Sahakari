@@ -9,21 +9,27 @@ namespace Sahakari.Web.Controllers;
 
 public class MembersController : Controller
 {
-    private readonly ApplicationDbContext _db;
+    private const int PageSize = 4;
+    private const string AuditUser = "system";
 
-    public MembersController(ApplicationDbContext db)
+    private readonly ApplicationDbContext _db;
+    private readonly ILogger<MembersController> _logger;
+
+    public MembersController(ApplicationDbContext db, ILogger<MembersController> logger)
     {
         _db = db;
+        _logger = logger;
     }
 
     private bool IsHtmxRequest =>
         Request.Headers.ContainsKey("HX-Request");
 
     // GET: /Members
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? q, int page = 1)
     {
         ViewData["Title"] = "Members";
-        ViewData["Query"] = q;
+
+        if (page < 1) page = 1;
 
         var query = _db.Members.AsNoTracking();
 
@@ -37,11 +43,27 @@ public class MembersController : Controller
                 (m.Phone != null && EF.Functions.ILike(m.Phone, pattern)));
         }
 
-        var members = await query
+        var totalCount = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+        if (page > totalPages) page = totalPages;
+
+        var items = await query
             .OrderByDescending(m => m.Id)
+            .Skip((page - 1) * PageSize)
+            .Take(PageSize)
             .ToListAsync();
 
-        return IsHtmxRequest ? PartialView(members) : View(members);
+        var vm = new MemberListVm
+        {
+            Items = items,
+            Query = q?.Trim(),
+            Page = page,
+            PageSize = PageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages
+        };
+
+        return IsHtmxRequest ? PartialView(vm) : View(vm);
     }
 
     // GET: /Members/Create
@@ -65,6 +87,7 @@ public class MembersController : Controller
 
         if (!ModelState.IsValid)
         {
+            _logger.LogWarning("Member registration failed validation.");
             return IsHtmxRequest ? PartialView(vm) : View(vm);
         }
 
@@ -74,6 +97,7 @@ public class MembersController : Controller
         var exists = await _db.Members.AnyAsync(m => m.MemberNo == memberNo);
         if (exists)
         {
+            _logger.LogWarning("Duplicate member number {MemberNo} rejected.", memberNo);
             ModelState.AddModelError(nameof(vm.MemberNo), "Member number already exists.");
             return IsHtmxRequest ? PartialView(vm) : View(vm);
         }
@@ -87,7 +111,7 @@ public class MembersController : Controller
             MembershipDate = vm.MembershipDate!.Value,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow,
-            CreatedBy = "system"
+            CreatedBy = AuditUser
         };
 
         _db.Members.Add(member);
@@ -95,9 +119,12 @@ public class MembersController : Controller
         try
         {
             await _db.SaveChangesAsync();
+            _logger.LogInformation("Created member {MemberId} with number {MemberNo} by {User}.",
+                member.Id, member.MemberNo, AuditUser);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
+            _logger.LogWarning(ex, "Database unique violation while creating member {MemberNo}.", memberNo);
             ModelState.AddModelError(nameof(vm.MemberNo), "Member number already exists.");
             return IsHtmxRequest ? PartialView(vm) : View(vm);
         }
@@ -116,6 +143,7 @@ public class MembersController : Controller
 
         if (member is null)
         {
+            _logger.LogWarning("Member {MemberId} not found for details.", id);
             return NotFound();
         }
 
@@ -148,6 +176,7 @@ public class MembersController : Controller
 
         if (member is null)
         {
+            _logger.LogWarning("Member {MemberId} not found for edit.", id);
             return NotFound();
         }
 
@@ -174,17 +203,20 @@ public class MembersController : Controller
 
         if (id != vm.Id)
         {
+            _logger.LogWarning("Edit id mismatch. Route id {RouteId}, form id {FormId}.", id, vm.Id);
             return BadRequest();
         }
 
         if (!ModelState.IsValid)
         {
+            _logger.LogWarning("Edit validation failed for member {MemberId}.", id);
             return IsHtmxRequest ? PartialView(vm) : View(vm);
         }
 
         var member = await _db.Members.SingleOrDefaultAsync(m => m.Id == id);
         if (member is null)
         {
+            _logger.LogWarning("Member {MemberId} not found during edit post.", id);
             return NotFound();
         }
 
@@ -194,22 +226,48 @@ public class MembersController : Controller
         member.MembershipDate = vm.MembershipDate!.Value;
         member.IsActive = vm.IsActive;
         member.UpdatedAtUtc = DateTime.UtcNow;
-        member.UpdatedBy = "system";
+        member.UpdatedBy = AuditUser;
 
         try
         {
             await _db.SaveChangesAsync();
+            _logger.LogInformation("Updated member {MemberId} by {User}.", member.Id, AuditUser);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException ex)
         {
             var stillExists = await _db.Members.AnyAsync(m => m.Id == id);
             if (!stillExists)
             {
+                _logger.LogWarning(ex, "Member {MemberId} deleted before edit could be saved.", id);
                 return NotFound();
             }
 
+            _logger.LogError(ex, "Concurrency conflict while editing member {MemberId}.", id);
             throw;
         }
+
+        return RedirectToAction(nameof(Details), new { id = member.Id });
+    }
+
+    // POST: /Members/ToggleStatus/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleStatus(int id)
+    {
+        var member = await _db.Members.SingleOrDefaultAsync(m => m.Id == id);
+        if (member is null)
+        {
+            _logger.LogWarning("Member {MemberId} not found for status toggle.", id);
+            return NotFound();
+        }
+
+        member.IsActive = !member.IsActive;
+        member.UpdatedAtUtc = DateTime.UtcNow;
+        member.UpdatedBy = AuditUser;
+
+        await _db.SaveChangesAsync();
+        _logger.LogInformation("Set member {MemberId} active status to {IsActive} by {User}.",
+            member.Id, member.IsActive, AuditUser);
 
         return RedirectToAction(nameof(Details), new { id = member.Id });
     }

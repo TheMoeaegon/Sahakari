@@ -9,6 +9,11 @@
     <h1>Member Details</h1>
     <div class="d-flex gap-2">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        <form asp-action="ToggleStatus" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-outline-@(Model.IsActive ? "danger" : "success")">
+                @(Model.IsActive ? "Deactivate" : "Activate")
+            </button>
+        </form>
         <a asp-action="Index" class="btn btn-secondary">Back to list</a>
     </div>
 </div>
