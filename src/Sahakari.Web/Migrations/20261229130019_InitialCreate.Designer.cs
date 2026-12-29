@@ -12,8 +12,8 @@ using Sahakari.Web.Data;
 namespace Sahakari.Web.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261229123723_AddPeopleAndMembershipSchema")]
-partial class _20261229123723_AddPeopleAndMembershipSchema
+[Migration("20261229130019_InitialCreate")]
+partial class _20261229130019_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
