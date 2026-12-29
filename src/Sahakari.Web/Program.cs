@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Sahakari.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -1,19 +1,26 @@
-﻿namespace Sahakari.Web.Domain;
+﻿// Domain/Member.cs
+using Sahakari.Web.Domain.Enums;
+
+namespace Sahakari.Web.Domain;
 
 public class Member
 {
     public int Id { get; set; }
 
-    public string MemberNo { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string? Phone { get; set; }
-    public string? Address { get; set; }
+    public int PersonId { get; set; }          // UNIQUE FK -> people.id
+    public Person Person { get; set; } = null!;
 
-    public DateOnly MembershipDate { get; set; }
-    public bool IsActive { get; set; } = true;
+    public string MembershipNo { get; set; } = string.Empty;
+    public DateOnly JoinedAt { get; set; }
+    public MemberStatus Status { get; set; }
 
-    public DateTime CreatedAtUtc { get; set; }
-    public string CreatedBy { get; set; } = string.Empty;
-    public DateTime? UpdatedAtUtc { get; set; }
-    public string? UpdatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public int CreatedById { get; set; }
+    public User CreatedBy { get; set; } = null!;
+
+    public DateTimeOffset UpdatedAt { get; set; }
+    public int UpdatedById { get; set; }
+    public User UpdatedBy { get; set; } = null!;
+
+    public ICollection<MemberGuardian> Guardians { get; set; } = [];
 }
