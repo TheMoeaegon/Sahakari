@@ -10,8 +10,8 @@
     <div class="d-flex gap-2">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
         <form asp-action="ToggleStatus" asp-route-id="@Model.Id" method="post">
-            <button type="submit" class="btn btn-outline-@(Model.IsActive ? "danger" : "success")">
-                @(Model.IsActive ? "Deactivate" : "Activate")
+            <button type="submit" class="btn btn-outline-@(Model.Status == MemberStatus.Active ? "warning" : "success")">
+                @(Model.Status == MemberStatus.Active ? "Suspend" : "Activate")
             </button>
         </form>
         <a asp-action="Index" class="btn btn-secondary">Back to list</a>
@@ -20,41 +20,50 @@
 
 <dl class="row">
     <dt class="col-sm-3">Member No</dt>
-    <dd class="col-sm-9">@Model.MemberNo</dd>
+    <dd class="col-sm-9">@Model.MembershipNo</dd>
 
     <dt class="col-sm-3">Full Name</dt>
     <dd class="col-sm-9">@Model.FullName</dd>
 
+    <dt class="col-sm-3">Date of Birth</dt>
+    <dd class="col-sm-9">@Model.DateOfBirth.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-3">Gender</dt>
+    <dd class="col-sm-9">@Model.Gender</dd>
+
     <dt class="col-sm-3">Phone</dt>
     <dd class="col-sm-9">@(Model.Phone ?? "—")</dd>
 
-    <dt class="col-sm-3">Address</dt>
-    <dd class="col-sm-9">@(Model.Address ?? "—")</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@(Model.Email ?? "—")</dd>
 
-    <dt class="col-sm-3">Membership Date</dt>
-    <dd class="col-sm-9">@Model.MembershipDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Address</dt>
+    <dd class="col-sm-9">@Model.Address</dd>
+
+    <dt class="col-sm-3">Joined Date</dt>
+    <dd class="col-sm-9">@Model.JoinedAt.ToString("yyyy-MM-dd")</dd>
 
     <dt class="col-sm-3">Status</dt>
     <dd class="col-sm-9">
-        @if (Model.IsActive)
+        @if (Model.Status == MemberStatus.Active)
         {
-            <span class="badge bg-success">Active</span>
+            <span class="badge bg-success">@Model.Status</span>
         }
         else
         {
-            <span class="badge bg-secondary">Inactive</span>
+            <span class="badge bg-secondary">@Model.Status</span>
         }
     </dd>
 
-    <dt class="col-sm-3">Created At (UTC)</dt>
-    <dd class="col-sm-9">@Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+    <dt class="col-sm-3">Created At</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss zzz")</dd>
 
     <dt class="col-sm-3">Created By</dt>
     <dd class="col-sm-9">@Model.CreatedBy</dd>
 
-    <dt class="col-sm-3">Updated At (UTC)</dt>
-    <dd class="col-sm-9">@(Model.UpdatedAtUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "—")</dd>
+    <dt class="col-sm-3">Updated At</dt>
+    <dd class="col-sm-9">@Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm:ss zzz")</dd>
 
     <dt class="col-sm-3">Updated By</dt>
-    <dd class="col-sm-9">@(Model.UpdatedBy ?? "—")</dd>
+    <dd class="col-sm-9">@Model.UpdatedBy</dd>
 </dl>

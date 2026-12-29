@@ -1,5 +1,7 @@
 using System.Diagnostics;
+
 using Microsoft.AspNetCore.Mvc;
+
 using Sahakari.Web.Models;
 
 namespace Sahakari.Web.Controllers;

@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using Sahakari.Web.Domain.Enums;
+
 namespace Sahakari.Web.ViewModels.Members;
 
 public class MemberDetailsVm
@@ -7,30 +9,36 @@ public class MemberDetailsVm
     public int Id { get; set; }
 
     [Display(Name = "Member No")]
-    public string MemberNo { get; set; } = string.Empty;
+    public string MembershipNo { get; set; } = string.Empty;
 
     [Display(Name = "Full Name")]
     public string FullName { get; set; } = string.Empty;
 
+    [Display(Name = "Date of Birth")]
+    public DateOnly DateOfBirth { get; set; }
+
+    public Gender Gender { get; set; }
+
     public string? Phone { get; set; }
 
-    public string? Address { get; set; }
+    public string? Email { get; set; }
 
-    [Display(Name = "Membership Date")]
-    public DateOnly MembershipDate { get; set; }
+    public string Address { get; set; } = string.Empty;
 
-    [Display(Name = "Active")]
-    public bool IsActive { get; set; }
+    [Display(Name = "Joined Date")]
+    public DateOnly JoinedAt { get; set; }
 
-    [Display(Name = "Created At (UTC)")]
-    public DateTime CreatedAtUtc { get; set; }
+    public MemberStatus Status { get; set; }
+
+    [Display(Name = "Created At")]
+    public DateTimeOffset CreatedAt { get; set; }
 
     [Display(Name = "Created By")]
     public string CreatedBy { get; set; } = string.Empty;
 
-    [Display(Name = "Updated At (UTC)")]
-    public DateTime? UpdatedAtUtc { get; set; }
+    [Display(Name = "Updated At")]
+    public DateTimeOffset UpdatedAt { get; set; }
 
     [Display(Name = "Updated By")]
-    public string? UpdatedBy { get; set; }
+    public string UpdatedBy { get; set; } = string.Empty;
 }

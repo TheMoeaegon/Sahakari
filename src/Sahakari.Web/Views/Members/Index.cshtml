@@ -54,18 +54,18 @@ else
             @foreach (var member in Model.Items)
             {
                 <tr>
-                    <td>@member.MemberNo</td>
+                    <td>@member.MembershipNo</td>
                     <td>@member.FullName</td>
                     <td>@(member.Phone ?? "—")</td>
-                    <td>@member.MembershipDate.ToString("yyyy-MM-dd")</td>
+                    <td>@member.JoinedAt.ToString("yyyy-MM-dd")</td>
                     <td>
-                        @if (member.IsActive)
+                        @if (member.Status == MemberStatus.Active)
                         {
-                            <span class="badge bg-success">Active</span>
+                            <span class="badge bg-success">@member.Status</span>
                         }
                         else
                         {
-                            <span class="badge bg-secondary">Inactive</span>
+                            <span class="badge bg-secondary">@member.Status</span>
                         }
                     </td>
                     <td class="text-end">
